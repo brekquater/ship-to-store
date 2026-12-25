@@ -22,7 +22,7 @@ BREKQUATER, #169, INP Road, Baithkol, Karwar, Uttara Kannada District, Karnataka
 
 ## Your coding agent: Claude Code or OpenAI Codex
 
-Ship-to-Store runs inside the coding agent you install it in, which you use under your own agreement with its provider: Anthropic for Claude Code, OpenAI for Codex. While the skill is working, the agent reads the scanner summary and the lines of your files it needs to check, and that content is processed by the provider's service as part of your session. That processing is governed by the provider's terms and privacy policy (Anthropic: https://www.anthropic.com/legal/privacy, OpenAI: https://openai.com/policies/privacy-policy/), not by BREKQUATER, and BREKQUATER does not receive it.
+Ship-to-Store runs inside the coding agent you install it in, which you use under your own agreement with its provider: Anthropic for Claude Code, OpenAI for Codex and the ChatGPT desktop app. While the skill is working, the agent reads the scanner summary and the lines of your files it needs to check, and that content is processed by the provider's service as part of your session. That processing is governed by the provider's terms and privacy policy (Anthropic: https://www.anthropic.com/legal/privacy, OpenAI: https://openai.com/policies/privacy-policy/), not by BREKQUATER, and BREKQUATER does not receive it.
 
 The agent may also look up public pages from Apple, Google, legislatures and regulators to re-check a rule. The skill instructs it never to send your code, secrets or scan results anywhere else.
 
@@ -46,7 +46,7 @@ BREKQUATER does not receive any data from your use of Ship-to-Store. For emails 
 
 ## Your choices and rights
 
-- Remove Ship-to-Store at any time: claude plugin uninstall ship-to-store@brekquater in Claude Code, codex plugin remove ship-to-store@brekquater in Codex, or delete the copied skill folder.
+- Remove Ship-to-Store at any time: claude plugin uninstall ship-to-store@brekquater in Claude Code, codex plugin remove ship-to-store@brekquater in Codex, remove it from Plugins in the ChatGPT desktop app, or delete the copied skill folder.
 - Delete the scan cache by deleting the ship-to-store folder in your computer's temporary folder.
 
 Because we hold no data from your use of the tool, there is nothing for us to access or delete on your behalf. For emails you have sent us, you can ask us to access, correct or delete them at brekquater@gmail.com. For data processed by Anthropic, OpenAI or GitHub, use their own privacy processes.

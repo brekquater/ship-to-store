@@ -6,6 +6,7 @@ Add entries under **Unreleased** in each PR. The release workflow moves them und
 
 ### Added
 - OpenAI Codex support, from the same plugin: `codex plugin marketplace add brekquater/ship-to-store`, then `codex plugin add ship-to-store@brekquater`.
+- Root `plugin.json` with the listing details for OpenAI's plugin directory. Each release attaches the ZIP to upload there.
 
 ### Changed
 - Privacy Policy and Terms of Use 1.1: they now cover use in OpenAI Codex as well as Claude Code.

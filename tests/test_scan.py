@@ -694,7 +694,23 @@ class SkillPackage(unittest.TestCase):
         self.assertTrue((REPO / "skills" / plugin["name"] / "SKILL.md").exists())
         changelog = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertEqual(plugin["version"], re.search(r"^## (\d+\.\d+\.\d+)", changelog, re.M).group(1))
+        openai = json.loads((REPO / "plugin.json").read_text(encoding="utf-8"))
+        for key in ("name", "version", "license", "repository", "keywords"):
+            self.assertEqual(plugin[key], openai[key], key)  # one plugin, two manifests
         self.assertFalse((REPO / ".gitattributes").exists())  # directory validator rejects content-rewriting attributes
+
+    def test_openai_listing(self):
+        """Limits from developers.openai.com/plugins/deploy/submission-errors (checked 2026-12-25)."""
+        ui = json.loads((REPO / "plugin.json").read_text(encoding="utf-8"))["extensions"]["com.openai"]["interface"]
+        for key, limit in (("displayName", 30), ("shortDescription", 30), ("developerName", 80), ("longDescription", 4000)):
+            self.assertTrue(0 < len(ui[key]) <= limit, (key, len(ui[key])))
+        self.assertTrue(len(ui["defaultPrompt"]) <= 3 and all(len(p) <= 128 for p in ui["defaultPrompt"]))
+        for key in ("logo", "composerIcon"):
+            head = (REPO / ui[key]).read_bytes()  # both are required to submit
+            self.assertTrue(ui[key].startswith("./") and head.startswith(b"\x89PNG"), key)
+            width, height = (int.from_bytes(head[i:i + 4], "big") for i in (16, 20))
+            self.assertTrue(width == height and 48 <= width <= 4096, (key, width, height))
+            self.assertLessEqual(len(head), 5 * 1024 * 1024, key)
 
     def test_catalog_integrity(self):
         cat = json.loads((self.SKILL / "scripts" / "sdk_catalog.json").read_text(encoding="utf-8"))

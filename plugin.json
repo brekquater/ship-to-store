@@ -1,0 +1,52 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ship-to-store",
+  "version": "1.0.2",
+  "description": "Get a mobile app ready for the App Store and Google Play: a local, offline scan finds store blockers, then the agent fixes what it safely can and gives a short numbered to-do list with App Privacy and Data safety answers.",
+  "author": {
+    "name": "BREKQUATER",
+    "url": "https://brekquater.com"
+  },
+  "homepage": "https://brekquater.com/products/ship-to-store",
+  "repository": "https://github.com/brekquater/ship-to-store",
+  "license": "MIT",
+  "keywords": [
+    "app-store",
+    "google-play",
+    "privacy",
+    "data-safety",
+    "mobile",
+    "release",
+    "expo",
+    "react-native",
+    "flutter"
+  ],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Ship-to-Store",
+        "shortDescription": "Get mobile apps store-ready",
+        "longDescription": "For developers preparing a mobile app for the App Store and Google Play. Open your app's folder and ask whether it is ready to submit.\n\nAn offline scanner reads your project (React Native, Expo, Flutter, native Android and iOS, Ionic/Capacitor, .NET MAUI) and looks for what can hold up a submission: permissions, purpose strings, privacy manifests, target API level, account deletion, consent, SDK data collection and exposed secrets. The agent checks the findings, fixes what is safe to fix, and asks before bigger changes. You get a short numbered to-do list in chat, with draft answers for App Privacy and Data safety.\n\nThe scan runs on your computer with your own Python 3.9 or newer and makes no network calls. Changes are left uncommitted for you to review. Secret values are never printed.\n\nLimits: it is a static scan, so it can miss problems and cannot see what your app does at runtime. It is not legal advice and does not guarantee store approval.",
+        "developerName": "BREKQUATER",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read project files",
+          "Edit project files",
+          "Run a local offline scanner"
+        ],
+        "websiteURL": "https://brekquater.com/products/ship-to-store",
+        "supportURL": "https://brekquater.com/products/ship-to-store/support",
+        "privacyPolicyURL": "https://brekquater.com/products/ship-to-store/privacy",
+        "termsOfServiceURL": "https://brekquater.com/products/ship-to-store/terms",
+        "composerIcon": "./assets/logo.png",
+      "logo": "./assets/logo.png",
+      "defaultPrompt": [
+          "Is my app ready for the App Store and Google Play?",
+          "Check my app for store blockers without changing anything.",
+          "Draft my Google Play Data safety answers."
+        ]
+      }
+    }
+  }
+}
