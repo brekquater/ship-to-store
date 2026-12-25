@@ -1,6 +1,6 @@
 # Contributing
 
-Ship-to-Store is a local Claude Code Skill: one stdlib-only Python scanner, a JSON SDK catalog, and Markdown references. Please keep it that way. No runtime dependencies, no network calls in scripts, no hosted services.
+Ship-to-Store is a local skill for Claude Code and OpenAI Codex: one stdlib-only Python scanner, a JSON SDK catalog, and Markdown references. Please keep it that way. No runtime dependencies, no network calls in scripts, no hosted services.
 
 ## Run the tests
 
@@ -43,6 +43,10 @@ Every PR adds its changes under `## Unreleased` in `CHANGELOG.md`. Releases are 
 - **Or in a PR:** bump `version` in `plugin.json` yourself and rename `## Unreleased` to `## X.Y.Z (date)`. Merging it to `master` tags and publishes that version.
 
 Merges that don't change the version never release. Plugin users get a release with `claude plugin update ship-to-store@brekquater`; without a version bump they keep the old copy. A directory listing picks up the new version from GitHub. Before a release that touches the manifest, run `claude plugin validate --strict .` locally (CI doesn't have the `claude` CLI).
+
+## Claude Code and Codex
+
+Both agents install from the same files: `.claude-plugin/` and `skills/ship-to-store/`. Don't add a second manifest for Codex; it would need its own version bump. Keep `SKILL.md` and the references agent-neutral ("the agent", no tool names or slash commands). To try a change in Codex without touching your own setup, set `CODEX_HOME` to an empty folder, then run `codex plugin marketplace add .` and `codex plugin add ship-to-store@brekquater`.
 
 ## Test data
 

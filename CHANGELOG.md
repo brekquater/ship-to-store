@@ -4,6 +4,17 @@ Add entries under **Unreleased** in each PR. The release workflow moves them und
 
 ## Unreleased
 
+### Added
+- OpenAI Codex support, from the same plugin: `codex plugin marketplace add brekquater/ship-to-store`, then `codex plugin add ship-to-store@brekquater`.
+
+### Changed
+- Privacy Policy and Terms of Use 1.1: they now cover use in OpenAI Codex as well as Claude Code.
+
+### Fixed
+- The scanner no longer crashes in a read-only sandbox with no writable temp folder: it prints the summary without a cache, and never falls back to writing the cache in the app folder.
+- `--show` works without an earlier scan.
+- Project-level copies of the skill in `.agents/` or `.codex/` are not scanned as app code.
+
 ## 1.0.2 (2026-11-09)
 
 ### Added

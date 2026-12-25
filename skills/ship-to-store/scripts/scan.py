@@ -49,7 +49,7 @@ SKIP_DIRS = {
     ".build", ".swiftpm", "coverage", ".nyc_output", ".venv", "venv", "__pycache__", ".mypy_cache",
     ".pytest_cache", "target", "bin", "obj", ".terraform", ".cache", ".parcel-cache", ".turbo",
     ".svelte-kit", ".angular", "web-build", "generated", "Generated", ".fvm", "ephemeral",
-    ".symlinks", ".plugin_symlinks", REPORT_DIR, ".claude",
+    ".symlinks", ".plugin_symlinks", REPORT_DIR, ".claude", ".agents", ".codex",
 }
 SKIP_FILE_RE = re.compile(r"\.(min\.(js|css)|map|bundle\.js|chunk\.js|g\.dart|freezed\.dart|pb\.dart|generated\.\w+)$", re.I)
 SOURCE_EXTS = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".html", ".dart",
@@ -272,7 +272,7 @@ RULES = [
      R(r"ConsentInformation|UserMessagingPlatform|requestConsentInfoUpdate|ConsentForm|AdsConsent\.|gatherConsent|canRequestAds|PrivacyOptionsRequirementStatus|setConsent\(|setAnalyticsCollectionEnabled|setCrashlyticsCollectionEnabled|OneTrust|Didomi|Usercentrics|Cookiebot|gdprApplies|IABTCF_|optOut\(|opt_out|consentGiven|hasConsent"), None),
     ("ai_call", "data_collection", None, "user_content", "medium",
      R(r"new OpenAI\(|OpenAI\(api_key|chat\.completions\.create|new Anthropic\(|messages\.create\(|GenerativeModel\(|generateContent\(|getGenerativeModel"), None),
-    # Google Play policy leads; each needs a human or Claude to read the cited code
+    # Google Play policy leads; each needs a human or the agent to read the cited code
     ("insecure_tls", "risk", None, None, "high",
      R(r"(handler|sslErrorHandler)\??\.proceed\(\)|ALLOW_ALL_HOSTNAME_VERIFIER|NoopHostnameVerifier|checkServerTrusted\([^)]*\)[^{=]*(\{\s*\}|=\s*Unit)|hostnameVerifier\s*[({]\s*\w+\s*,\s*\w+\s*->\s*true|badCertificateCallback\s*=\s*\([^)]*\)\s*(=>\s*true|\{\s*return true)|rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0"), None),
     ("dynamic_code", "risk", None, None, "medium",
@@ -1643,7 +1643,7 @@ LISTING_EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
 
 
 def listing_files(root):
-    """Fastlane listing text; free-form listing documents are left for Claude to read."""
+    """Fastlane listing text; free-form listing documents are left for the agent to read."""
     return [p for base in ("fastlane/metadata/android", "android/fastlane/metadata/android")
             for p in sorted((Path(root) / base).glob("*/*.txt"))
             if p.name in LISTING_LIMITS and p.is_file() and not p.is_symlink() and p.stat().st_size <= MAX_FILE_BYTES]
@@ -1766,6 +1766,17 @@ def emit(obj, pretty=False):
     sys.stdout.write(out + "\n")
 
 
+def default_cache_dir(root):
+    """Per-app folder in the OS temp dir, or None when there is none to write to (e.g. Codex's read-only sandbox)."""
+    try:
+        tmp = Path(tempfile.gettempdir()).resolve()
+    except OSError:
+        return None
+    if tmp == Path.cwd().resolve():  # gettempdir's last resort is the current folder: likely the app repo
+        return None
+    return tmp / "ship-to-store" / ("%s-%s" % (root.name, hashlib.sha256(str(root).encode()).hexdigest()[:12]))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Ship-to-Store local repository scanner (read-only, offline).")
     ap.add_argument("--root", default=".", help="app repository root")
@@ -1783,23 +1794,22 @@ def main(argv=None):
     if not root.is_dir():
         sys.stderr.write("Not a directory: %s\n" % args.root)
         return 2
-    out_dir = Path(args.out_dir).resolve() if args.out_dir else \
-        Path(tempfile.gettempdir()) / "ship-to-store" / ("%s-%s" % (root.name, hashlib.sha256(str(root).encode()).hexdigest()[:12]))
-    detail = out_dir / "scan.json"
-    try:
-        detail_rel = detail.relative_to(root).as_posix()
-    except ValueError:
-        detail_rel = detail.as_posix()
+    out_dir = Path(args.out_dir).resolve() if args.out_dir else default_cache_dir(root)
+    detail = out_dir / "scan.json" if out_dir else None
+    detail_rel = None
+    if detail:
+        detail_rel = detail.relative_to(root).as_posix() if root in detail.parents else detail.as_posix()
 
     if args.show:
-        if not detail.exists():
-            sys.stderr.write("No scan.json yet; run a scan first.\n")
-            return 2
-        emit(show(json.loads(detail.read_text(encoding="utf-8")), args.show, args.grep, max(args.limit, 1)), pretty=True)
+        if detail and detail.exists():
+            full = json.loads(detail.read_text(encoding="utf-8"))
+        else:  # no cache (first run, or nowhere to write one): scan in memory
+            full = assemble(run_scan(root, args.max_files, args.snippets), root)
+        emit(show(full, args.show, args.grep, max(args.limit, 1)), pretty=True)
         return 0
 
     fp = fingerprint(str(root), args.max_files)
-    if args.reuse and detail.exists():
+    if args.reuse and detail and detail.exists():
         try:
             cached = json.loads(detail.read_text(encoding="utf-8"))
             if cached.get("fingerprint") == fp:
@@ -1813,8 +1823,14 @@ def main(argv=None):
     if args.no_write:
         emit(full, pretty=True)
         return 0
-    out_dir.mkdir(parents=True, exist_ok=True)
-    detail.write_text(json.dumps(full, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    try:
+        if detail:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            detail.write_text(json.dumps(full, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    except OSError:
+        if args.out_dir:
+            raise
+        detail_rel = None  # the cache only saves time; the summary still counts
     emit(summarize(full, detail_rel))
     return 0
 
