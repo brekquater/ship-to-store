@@ -2,7 +2,7 @@
 """Release helper used by .github/workflows/release.yml (stdlib only).
 
   release.py version                 print the plugin version from .claude-plugin/plugin.json
-  release.py bump patch|minor|major  bump plugin.json and turn CHANGELOG "## Unreleased" into the new version
+  release.py bump patch|minor|major  bump both plugin manifests and turn CHANGELOG "## Unreleased" into the new version
   release.py notes VERSION           print the CHANGELOG section for VERSION (the release notes)
 """
 import datetime
@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / ".claude-plugin" / "plugin.json"
+OPENAI_PLUGIN = ROOT / "plugin.json"  # same version, for the OpenAI plugin directory
 CHANGELOG = ROOT / "CHANGELOG.md"
 VERSION_RE = re.compile(r'("version"\s*:\s*")(\d+)\.(\d+)\.(\d+)(")')
 
@@ -39,8 +40,9 @@ def bump(part, today=None):
     date = (today or datetime.date.today()).isoformat()
     log = log[:m.start()] + "## Unreleased\n\n## %s (%s)\n%s" % (new, date, m.group(1)) + log[m.end():]
     CHANGELOG.write_text(log, encoding="utf-8")
-    PLUGIN.write_text(VERSION_RE.sub(lambda v: v.group(1) + new + v.group(5), PLUGIN.read_text(encoding="utf-8"), 1),
-                      encoding="utf-8")
+    for path in (PLUGIN, OPENAI_PLUGIN):
+        path.write_text(VERSION_RE.sub(lambda v: v.group(1) + new + v.group(5), path.read_text(encoding="utf-8"), 1),
+                        encoding="utf-8")
     return new
 
 

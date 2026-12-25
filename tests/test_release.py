@@ -30,12 +30,14 @@ class Release(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="sts-rel-"))
         self.plugin, self.log = self.tmp / "plugin.json", self.tmp / "CHANGELOG.md"
         self.plugin.write_text('{\n  "name": "x",\n  "version": "1.4.2",\n  "keywords": ["a", "b"]\n}\n', encoding="utf-8")
+        self.openai = self.tmp / "openai.json"
+        shutil.copy(str(self.plugin), str(self.openai))
         self.log.write_text(CHANGELOG, encoding="utf-8")
-        self.saved = release.PLUGIN, release.CHANGELOG
-        release.PLUGIN, release.CHANGELOG = self.plugin, self.log
+        self.saved = release.PLUGIN, release.OPENAI_PLUGIN, release.CHANGELOG
+        release.PLUGIN, release.OPENAI_PLUGIN, release.CHANGELOG = self.plugin, self.openai, self.log
 
     def tearDown(self):
-        release.PLUGIN, release.CHANGELOG = self.saved
+        release.PLUGIN, release.OPENAI_PLUGIN, release.CHANGELOG = self.saved
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_bump_parts(self):
@@ -47,6 +49,7 @@ class Release(unittest.TestCase):
         self.assertEqual("2.0.0", release.bump("major", day))
         self.assertEqual("2.0.0", json.loads(self.plugin.read_text(encoding="utf-8"))["version"])
         self.assertIn('"keywords": ["a", "b"]', self.plugin.read_text(encoding="utf-8"))  # formatting kept
+        self.assertEqual(self.plugin.read_text(encoding="utf-8"), self.openai.read_text(encoding="utf-8"))
 
     def test_changelog_rolls_over_and_notes(self):
         release.bump("patch", datetime.date(2026, 2, 3))

@@ -36,17 +36,17 @@ Every PR adds its changes under `## Unreleased` in `CHANGELOG.md`. Releases are 
 
 - **Usual way:** GitHub → **Actions → release → Run workflow**, then pick **patch** (fixes), **minor** (new checks, SDKs or features) or **major** (breaking changes to the skill's behaviour or scripts). The workflow:
   1. runs the tests;
-  2. bumps `version` in `.claude-plugin/plugin.json`;
+  2. bumps `version` in `.claude-plugin/plugin.json` and `plugin.json`;
   3. moves the Unreleased entries under the new version;
   4. commits that to `master`;
-  5. tags `vX.Y.Z` and publishes a GitHub release with those entries as notes.
-- **Or in a PR:** bump `version` in `plugin.json` yourself and rename `## Unreleased` to `## X.Y.Z (date)`. Merging it to `master` tags and publishes that version.
+  5. tags `vX.Y.Z` and publishes a GitHub release with those entries as notes and the OpenAI upload ZIP attached.
+- **Or in a PR:** bump `version` in both files yourself and rename `## Unreleased` to `## X.Y.Z (date)`. Merging it to `master` tags and publishes that version.
 
-Merges that don't change the version never release. Plugin users get a release with `claude plugin update ship-to-store@brekquater`; without a version bump they keep the old copy. A directory listing picks up the new version from GitHub. Before a release that touches the manifest, run `claude plugin validate --strict .` locally (CI doesn't have the `claude` CLI).
+Merges that don't change the version never release. Plugin users get a release with `claude plugin update ship-to-store@brekquater`; without a version bump they keep the old copy. Anthropic's directory picks up the new version from GitHub. OpenAI's does not: upload the release's `ship-to-store-X.Y.Z-openai.zip` at [platform.openai.com/plugins](https://platform.openai.com/plugins), wait for the review, then publish it. Before a release that touches the manifest, run `claude plugin validate --strict .` locally (CI doesn't have the `claude` CLI).
 
 ## Claude Code and Codex
 
-Both agents install from the same files: `.claude-plugin/` and `skills/ship-to-store/`. Don't add a second manifest for Codex; it would need its own version bump. Keep `SKILL.md` and the references agent-neutral ("the agent", no tool names or slash commands). To try a change in Codex without touching your own setup, set `CODEX_HOME` to an empty folder, then run `codex plugin marketplace add .` and `codex plugin add ship-to-store@brekquater`.
+Both agents use the same skill, `skills/ship-to-store/`. `.claude-plugin/plugin.json` is the Claude Code manifest; the root `plugin.json` adds the listing text and logo for OpenAI's plugin directory. The release workflow keeps their versions equal. Keep `SKILL.md` and the references agent-neutral ("the agent", no tool names or slash commands). To try a change in Codex without touching your own setup, set `CODEX_HOME` to an empty folder, then run `codex plugin marketplace add .` and `codex plugin add ship-to-store@brekquater`.
 
 ## Test data
 

@@ -1,7 +1,7 @@
 name: release
 
 # Two ways to release:
-#  - Actions > release > Run workflow, pick patch/minor/major: bumps plugin.json, turns
+#  - Actions > release > Run workflow, pick patch/minor/major: bumps both plugin.json files, turns
 #    CHANGELOG "## Unreleased" into the new version, commits to master, tags and publishes.
 #  - Merge a PR that changes the version in .claude-plugin/plugin.json: tags and publishes
 #    that version. Merges that don't touch the version never release.
@@ -57,5 +57,8 @@ jobs:
             exit 0
           fi
           python .github/release.py notes "$version" > release-notes.md
+          # The ZIP to upload at platform.openai.com/plugins: only what the plugin needs, not tests or CI.
+          zip="ship-to-store-$version-openai.zip"
+          git archive --format=zip -o "$zip" HEAD plugin.json assets skills LICENSE
           gh release create "v$version" --target "$(git rev-parse HEAD)" \
-            --title "Ship-to-Store v$version" --notes-file release-notes.md
+            --title "Ship-to-Store v$version" --notes-file release-notes.md "$zip"
