@@ -562,6 +562,36 @@ class Cli(unittest.TestCase):
         self.assertEqual(0, p.returncode, p.stderr)
         self.assertFalse(json.loads(p.stdout)["cached"])
 
+    def test_no_writable_temp_dir(self):
+        """Read-only agent sandboxes (Codex) have no temp dir: summary and --show still work, nothing lands in the app."""
+        import contextlib
+        import io
+        from unittest import mock
+
+        def run(*args):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(0, scan.main(["--root", str(self.root), *args]))
+            return json.loads(out.getvalue())
+        blocked = self.tmp / "not-a-folder"
+        blocked.write_text("", encoding="utf-8")
+        for gettempdir in (mock.Mock(side_effect=FileNotFoundError("read-only")),  # nothing writable
+                           mock.Mock(return_value=os.getcwd()),                    # fell back to the current folder
+                           mock.Mock(return_value=str(blocked))):                  # temp dir refuses the write
+            with mock.patch.object(scan.tempfile, "gettempdir", gettempdir):
+                summary = run("--reuse")
+                self.assertIsNone(summary["detail_file"])
+                self.assertTrue(summary["checks"])
+                self.assertEqual(1, run("--show", "sdks", "--grep", "sentry")["total"])
+        self.assertFalse((Path.cwd() / "ship-to-store").exists())
+
+    def test_agent_skill_folders_skipped(self):
+        """A project-level copy of this skill must not be scanned as app code."""
+        for d in (".claude", ".agents", ".codex"):
+            (self.root / d / "skills").mkdir(parents=True)
+            (self.root / d / "skills" / "x.js").write_text("Camera.requestCameraPermissionsAsync()", encoding="utf-8")
+        self.assertNotIn("skills/x.js", json.dumps(scan_dir(self.root)))
+
     def test_bad_root(self):
         self.assertEqual(2, run_cli("--root", str(self.tmp / "missing")).returncode)
 

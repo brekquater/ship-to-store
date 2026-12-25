@@ -22,6 +22,6 @@ Use the developer's own proxy or platform tools (e.g. Xcode network instruments,
 - An observed request is confirmed only for that build, journey and configuration.
 - No request observed does not prove that none occurs elsewhere.
 - Server-side and SDK-backend processing is not visible from the device.
-- Redact tokens, cookies and personal data from any notes shared with Claude.
+- Redact tokens, cookies and personal data from any notes shared with the agent.
 
 Feed results back as `user_confirmed` or `runtime_verified` evidence in `data-inventory.json`.

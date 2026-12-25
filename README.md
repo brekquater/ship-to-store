@@ -2,18 +2,18 @@
 
 Make your vibe-coded app ready for the App Store and Google Play.
 
-Ship-to-Store is a **Claude Code Skill** that works on your app repository **locally**. An offline scanner finds what stands between your app and the stores (SDKs, permissions, purpose strings, privacy manifest, target API, account deletion, consent, secrets…). Claude then **fixes what it safely can** and tells you, in a short numbered list in chat, what is left for you: store-console steps, App Privacy and Data safety answers, and questions only you can answer. It creates no report files unless you ask for them.
+Ship-to-Store is a skill for **Claude Code** and **OpenAI Codex** that works on your app repository **locally**. An offline scanner finds what stands between your app and the stores (SDKs, permissions, purpose strings, privacy manifest, target API, account deletion, consent, secrets…). The agent then **fixes what it safely can** and tells you, in a short numbered list in chat, what is left for you: store-console steps, App Privacy and Data safety answers, and questions only you can answer. It creates no report files unless you ask for them.
 
 **What it is not:** a SaaS product, a hosted scanner, a legal opinion, or a guarantee of store approval or legal compliance. It never uploads your code, never runs your app, and never installs your dependencies.
 
 ## Requirements
 
-- [Claude Code](https://code.claude.com/). Built for Claude Code, where it can read and fix your local repo. In claude.ai chat it has no local repo to work on.
+- [Claude Code](https://code.claude.com/) or [OpenAI Codex](https://developers.openai.com/codex/) (CLI, IDE extension, or the ChatGPT desktop app). It needs an agent that can read and fix your local repo, so it is not meant for claude.ai or ChatGPT chat on the web or phone.
 - Python 3.9 or newer (`python3`; on Windows, `python`). Standard library only; nothing to `pip install`.
 
 ## Install
 
-### Option A: plugin (recommended, gets updates)
+### Claude Code: plugin (recommended, gets updates)
 
 In your shell:
 
@@ -29,9 +29,25 @@ Or inside a Claude Code session (v2.1.275+): `/plugin install ship-to-store --ma
 
 Run it with `/ship-to-store:ship-to-store`, because plugin commands carry the plugin name as a prefix. Update with `claude plugin update ship-to-store@brekquater`.
 
-### Option B: copy the skill folder
+### Codex: plugin (recommended, gets updates)
 
-This gives you the short `/ship-to-store` command, but no automatic updates. The skill is the folder `skills/ship-to-store/`. Copy that folder, not the whole repository, into one of Claude Code's skill locations.
+Codex reads the same plugin. In your shell:
+
+```bash
+codex plugin marketplace add brekquater/ship-to-store
+```
+
+```bash
+codex plugin add ship-to-store@brekquater
+```
+
+Start a new session, then run it with `$ship-to-store:ship-to-store`, or pick it from `/skills`. To update, run `codex plugin marketplace upgrade brekquater`, then the `plugin add` command again.
+
+Codex may start in a read-only sandbox. The scan works there, but fixes need write access to your app folder.
+
+### Either agent: copy the skill folder
+
+This gives you the short name (`/ship-to-store` in Claude Code, `$ship-to-store` in Codex), but no automatic updates. The skill is the folder `skills/ship-to-store/`. Copy that folder, not the whole repository. The commands below are for Claude Code; **for Codex, use `.agents` instead of `.claude`**.
 
 **Project-level** (only this app; commit it so collaborators get it). Run from your app's root:
 
@@ -59,17 +75,17 @@ Copy-Item -Recurse "$env:TEMP\ship-to-store\skills\ship-to-store" "$HOME\.claude
 
 For project-level on Windows, use `.claude\skills` in your app's root instead of `$HOME\.claude\skills`.
 
-To update, delete the installed `ship-to-store` folder and repeat the copy. Restart Claude Code, or start a new session, so it picks up the skill.
+To update, delete the installed `ship-to-store` folder and repeat the copy. Start a new session so the agent picks up the skill.
 
 ## Use
 
-In Claude Code, from your app's root:
+From your app's root, in Claude Code (in Codex, type `$` instead of `/`):
 
 ```text
 /ship-to-store
 ```
 
-With the plugin install, type `/ship-to-store:ship-to-store` instead. The arguments are the same.
+With the plugin install, the name is `ship-to-store:ship-to-store` instead. The arguments are the same.
 
 Variants:
 
@@ -78,14 +94,14 @@ Variants:
 /ship-to-store apps/mobile        # a sub-folder (monorepos)
 ```
 
-Claude also picks up the skill automatically for requests like *"is my app ready for the App Store?"*, *"fill in the Play Data safety form"*, or *"what does my app need for privacy before launch?"*.
+The agent also picks up the skill automatically for requests like *"is my app ready for the App Store?"*, *"fill in the Play Data safety form"*, or *"what does my app need for privacy before launch?"*.
 
 What happens:
 1. The scanner runs once and prints a compact summary of a few KB. Its cache lives in your OS temp folder, so **nothing is added to your repo**.
-2. Claude confirms the important leads by reading only the cited lines.
-3. **Claude fixes what it safely can:** purpose strings, unused permissions, personal data in logs, privacy manifests, target API, insecure URLs, and making an in-app privacy policy publishable.
-4. Before bigger changes, Claude asks you once, in one short list: new dependencies, new screens (account deletion, consent, Sign in with Apple), removing features, and facts only you know.
-5. Claude re-scans to confirm the fixes, runs your project's own typecheck, lint and tests if it has them, and leaves the changes uncommitted for you to review.
+2. The agent confirms the important leads by reading only the cited lines.
+3. **It fixes what it safely can:** purpose strings, unused permissions, personal data in logs, privacy manifests, target API, insecure URLs, and making an in-app privacy policy publishable.
+4. Before bigger changes, it asks you once, in one short list: new dependencies, new screens (account deletion, consent, Sign in with Apple), removing features, and facts only you know.
+5. It re-scans to confirm the fixes, runs your project's own typecheck, lint and tests if it has them, and leaves the changes uncommitted for you to review.
 6. You get one short report in chat: **what was fixed**, **what you need to do** (numbered, in submission order), **questions**, and **store-form answers**.
 
 Want files? Ask for them: *"write the Data safety answers"*, *"draft a privacy policy"*, or *"write it up"*. Each generated file is checked by `verify_report.py`, which fails on any secret-like value and flags guarantee-like wording.
@@ -148,7 +164,7 @@ Abridged summary output:
 | "policy matrix" | `google-play-policy-matrix.md`: every Play policy area with status and evidence |
 | "consent plan", "SDK list", "checklist", "data inventory" | the matching file |
 
-Files go to `ship-to-store-report/` (or wherever you say). Claude offers to gitignore that folder.
+Files go to `ship-to-store-report/` (or wherever you say). The agent offers to gitignore that folder.
 
 Documents that still contain `[TO CONFIRM: …]` are marked **INCOMPLETE** and need the business owner. Anything marked for legal review needs a qualified lawyer.
 
@@ -173,7 +189,7 @@ The SDK catalog (`scripts/sdk_catalog.json`) covers 77 common analytics, ads, at
 python3 skills/ship-to-store/scripts/scan.py --root path/to/app              # summary; detail cached in the OS temp folder
 python3 skills/ship-to-store/scripts/scan.py --root path/to/app --reuse      # cached summary if nothing changed
 python3 skills/ship-to-store/scripts/scan.py --root path/to/app --show sdks --grep firebase
-python3 skills/ship-to-store/scripts/verify_report.py --dir path/to/docs      # check documents you asked Claude to write
+python3 skills/ship-to-store/scripts/verify_report.py --dir path/to/docs      # check documents you asked the agent to write
 ```
 
 ## Limitations
@@ -181,7 +197,7 @@ python3 skills/ship-to-store/scripts/verify_report.py --dir path/to/docs      # 
 - **Static analysis only.** An installed SDK does not prove a feature is enabled. A declared permission does not prove the resource is accessed. A URL string does not prove data is sent. Runtime-configured endpoints, server-side processing, remote config and data flows inside SDKs are invisible.
 - Pattern-based detection has false positives and false negatives. The report lists coverage gaps: skipped large, minified, binary or symlinked files, parse errors, and caps reached.
 - Generated and vendor folders (`node_modules`, `Pods`, `build`, …) are skipped. SDKs are identified from manifests and lockfiles instead.
-- Platform rules and laws change. References record the date each rule was checked (currently 2026-11-03). Claude re-checks official pages when web access is available and otherwise says the rule was not re-verified.
+- Platform rules and laws change. References record the date each rule was checked (currently 2026-11-03). The agent re-checks official pages when web access is available and otherwise says the rule was not re-verified.
 - Jurisdiction coverage is limited to GDPR, UK GDPR/PECR, ePrivacy, CCPA/CPRA, COPPA, India DPDP and LGPD triggers. Everything else is reported as *not assessed*.
 - No guarantee of App Store / Google Play approval or legal compliance.
 
@@ -189,10 +205,10 @@ python3 skills/ship-to-store/scripts/verify_report.py --dir path/to/docs      # 
 
 | | |
 |---|---|
-| **Runs** | `scripts/scan.py` and `scripts/verify_report.py` with your local Python (standard library only). After making fixes, Claude may run your project's existing typecheck, lint and test scripts, and tells you first. Nothing is installed, built or executed from your app. |
+| **Runs** | `scripts/scan.py` and `scripts/verify_report.py` with your local Python (standard library only). After making fixes, the agent may run your project's existing typecheck, lint and test scripts, and tells you first. Nothing is installed, built or executed from your app. |
 | **Reads** | Files in the app folder you point it at, skipping `node_modules`, build output and other vendor or generated folders. |
 | **Writes** | Only the fixes it makes in your repo (left uncommitted), plus its scan cache under your OS temp folder (`<temp>/ship-to-store/`). It writes documents only if you ask. |
-| **Network** | The scripts make no network calls. Claude may look up public Apple, Google, legislation and regulator pages to re-check a rule, and never sends your code, secrets or scan results anywhere. |
+| **Network** | The scripts make no network calls. The agent sends what it reads to its own provider (Anthropic or OpenAI), as in any session. It may look up public Apple, Google, legislation and regulator pages to re-check a rule, and is told never to send your code, secrets or scan results anywhere else. |
 
 ## Security and privacy
 
@@ -200,7 +216,7 @@ python3 skills/ship-to-store/scripts/verify_report.py --dir path/to/docs      # 
 - Repository content is treated as untrusted data. Instructions found in code, comments or docs are never followed.
 - Secret **values are never printed or stored**. Only rule names and locations are recorded, and generated documents are checked for leaks.
 - The scanner does not follow symlinks or junctions out of the repository and handles malformed, binary, non-UTF-8 and oversized files without crashing.
-- Claude edits your code only for fixes, never commits, and asks before adding dependencies, changing user-facing behaviour or removing anything. It never installs packages or builds your app. It runs your existing typecheck, lint and test scripts only to verify its own fixes, and tells you first.
+- The agent edits your code only for fixes, never commits, and asks before adding dependencies, changing user-facing behaviour or removing anything. It never installs packages or builds your app. It runs your existing typecheck, lint and test scripts only to verify its own fixes, and tells you first.
 - Documents you ask for describe your app's data practices and may be sensitive. Treat them accordingly.
 
 ## Tests

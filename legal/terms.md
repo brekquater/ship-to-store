@@ -2,7 +2,7 @@
 
 # Ship-to-Store Terms of Use
 
-Version 1.0 · Last updated 5 November 2026
+Version 1.1 · Last updated 25 December 2026
 
 ## About these terms
 
@@ -31,7 +31,7 @@ Ship-to-Store is a developer tool that checks a mobile app repository for common
 
 ## Other services
 
-Ship-to-Store needs Claude Code, which you use under your own agreement with Anthropic, and is downloaded from GitHub under GitHub's terms. Apple and Google decide what their stores accept. BREKQUATER is not responsible for these services.
+Ship-to-Store needs a coding agent, Claude Code or OpenAI Codex, which you use under your own agreement with its provider (Anthropic or OpenAI), and is downloaded from GitHub under GitHub's terms. Apple and Google decide what their stores accept. BREKQUATER is not responsible for these services.
 
 ## Cost
 
